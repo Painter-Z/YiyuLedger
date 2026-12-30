@@ -10,9 +10,9 @@ export class BackupService {
     options.newFileNames = ['一语账_' + dateKey() + (csv ? '.csv' : '.json')];
     const paths: string[] = await documentPicker.save(options);
     if (paths.length === 0) return false;
-    const file: fileIo.File = fileIo.openSync(paths[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
     const content: string = csv ? exportCsv(entries, custom) : exportBackup(entries, new Date().toISOString(), custom, budgets);
-    try { fileIo.writeSync(file.fd, content); } finally { fileIo.closeSync(file); }
+    const file: fileIo.File = await fileIo.open(paths[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
+    try { await fileIo.write(file.fd, content); } finally { await fileIo.close(file); }
     return true;
   }
 

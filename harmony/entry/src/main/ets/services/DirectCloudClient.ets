@@ -67,11 +67,11 @@ export class DirectCloudClient {
   async checkConnection(): Promise<void> { await this.parse('连接测试，没有需要记录的账目', dateKey()); }
 
   async retry(draft: AudioDraft): Promise<RecognitionResult> {
-    const stat: fileIo.Stat = fileIo.statSync(draft.path);
+    const stat: fileIo.Stat = await fileIo.stat(draft.path);
     if (stat.size < 6444 || stat.size > 960044) throw new Error('录音草稿格式或时长不正确');
-    const file: fileIo.File = fileIo.openSync(draft.path, fileIo.OpenMode.READ_ONLY);
     const buffer: ArrayBuffer = new ArrayBuffer(stat.size);
-    try { fileIo.readSync(file.fd, buffer); } finally { fileIo.closeSync(file); }
+    const file: fileIo.File = await fileIo.open(draft.path, fileIo.OpenMode.READ_ONLY);
+    try { await fileIo.read(file.fd, buffer); } finally { await fileIo.close(file); }
     const header: DataView = new DataView(buffer);
     if (header.getUint32(0, false) !== 0x52494646 || header.getUint32(8, false) !== 0x57415645 ||
       header.getUint16(20, true) !== 1 || header.getUint16(22, true) !== 1 || header.getUint32(24, true) !== 16000 ||
